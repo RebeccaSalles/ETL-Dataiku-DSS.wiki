@@ -21,7 +21,7 @@ __Load__:
   - Indexar dados tratados do SIM em banco de dados Elasticsearch localizado em infraestrutura do [LNCC](http://www.lncc.br).
   - Coletar log de indexação.
 
-A implementação de todo o fluxo ETL descrito foi feita no ambiente da ferramenta [Dataiku DSS](https://www.dataiku.com/dss/features/connectivity/) para a , que pode ser melhor visualizado na imagem a seguir:
+A implementação de todo o fluxo ETL descrito foi feita no ambiente da ferramenta [Dataiku DSS](https://www.dataiku.com/dss/features/connectivity/). Uma visão geral do fluxo ETL é apresentada no diagrama a seguir:
 
 <a href="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/fluxoETL_default.png">
 <p align="center">
