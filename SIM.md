@@ -21,5 +21,5 @@ __Load__:
   - Coletar log de indexação.
 
 Foi utilizada a ferramenta Dataiku DSS para a aplicação de todo o fluxo ETL descrito. O fluxo ETL aplicado pode ser melhor visualizado na imagem a seguir:
-![GitHub Logo](/SIM/fluxoETL.default.png)
+![GitHub Logo](/SIM/fluxoETL_default.png)
 
