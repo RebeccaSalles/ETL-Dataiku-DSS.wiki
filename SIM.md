@@ -34,15 +34,10 @@ Detalhes de código/dados da implementação do fluxo ETL são apresentados a se
 
 <a href="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/fluxoETL_default_extract.png">
 <p align="center">
-  <img width="1000" src="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/fluxoETL_default_extract.png">
+  <img width="450" src="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/fluxoETL_default_extract.png">
 </p></a>
 
 #### 1: Acessando o servidor [FTP do Datasus](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/DORES/) e baixando os arquivos com extensão .dbc contendo os dados do SIM para cada estado e para cada ano disponível/desejado;
-
-<a href="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/fluxoETL_ftp_conn.png">
-<p align="center">
-  <img width="600" src="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/fluxoETL_ftp_conn.png">
-</p></a>
 
 #####  Código R:
 
@@ -130,11 +125,6 @@ dkuWriteDataset(datasus_files_list,"datasus",schema = TRUE)
 
 #### 2: Convertendo os arquivos baixados para a extensão .dbf e então lendo e unindo os arquivos em um único conjunto de dados no Dataiku DSS para posterior tratamento.
 
-<a href="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/fluxoETL_file_conversion.png">
-<p align="center">
-  <img width="600" src="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/fluxoETL_file_conversion.png">
-</p></a>
-
 #####  Código R:
 
 ######   Função para converter, ler e unir os arquivos de dados do SIM:
@@ -191,3 +181,9 @@ dkuWriteDataset(do_from_DBC, "DORES",schema = TRUE)
 </p></a>
 
 ---
+### Fase __Transform__:
+
+<a href="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/fluxoETL_default_transform.png">
+<p align="center">
+  <img width="300" src="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/fluxoETL_default_transform.png">
+</p></a>
