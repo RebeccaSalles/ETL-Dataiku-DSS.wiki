@@ -80,8 +80,10 @@ download.dbc.sim <- function(ftp_path = "ftp://ftp.datasus.gov.br/dissemin/publi
 ```
 ######   Código para fazer download de arquivos .dbc do SIM a partir do FTP do Datasus:
 ```r
+#============[INTERAÇÂO DATAIKU]============
 library(dataiku)
 library(dplyr)
+#===========================================
 
 #Caminho para função "download.dbc.sim"
 path.script = "https://github.com/RebeccaSalles/ETL-Dataiku-DSS/SIM/download.dbc.sim.r"
@@ -89,13 +91,16 @@ path.script = "https://github.com/RebeccaSalles/ETL-Dataiku-DSS/SIM/download.dbc
 #Caminho FTP Datasus
 ftp_path = "ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/DORES/"
 
+#============[EDITAR]============
 #Local para salvamento dos arquivos .dbc
 path.data = "path_dbc_files"
+#================================
 
-#filtros (opcional)
-#exemplos
-estados = c("RJ")
-anos = 2000:2014
+#============[OPCIONAL]============
+#filtros de estado e/ou anos
+estados = c("RJ") #exemplo
+anos = 2000:2014 #exemplo
+#==================================
 
 #Carrega função "download.dbc.sim"
 if(!exists("download.dbc.sim.r", mode="function")) source(path.script)
@@ -106,8 +111,10 @@ datasus_files_list <- download.dbc.sim(ftp_path = ftp_path,
                                        estados = estados,
                                        anos = anos)
 
+#============[INTERAÇÂO DATAIKU]============ -> Alternativa: salvar data.frame em arquivo .csv 
 # Retornando resultados para dataset Dataiku
 dkuWriteDataset(datasus_files_list,"datasus",schema = TRUE)
+#===========================================
 ```
 #####  Retorno (exemplo):
 
@@ -141,9 +148,13 @@ load.dbc.sim <- function(files){
 ```
 ######   Código para converter, ler e unir arquivos de dados do SIM e escrever conjunto de dados resultantes no Dataiku DSS:
 ```r
+#============[INTERAÇÂO DATAIKU]============
 library(dataiku)
 library(dplyr)
-#install.packages("read.dbc")
+#===========================================
+
+#Instala o pacote "read.dbc"
+#install.packages("read.dbc") 
 
 #Caminho para função "load.dbc.sim"
 path.script = "https://github.com/RebeccaSalles/ETL-Dataiku-DSS/SIM/load.dbc.sim.r"
@@ -151,15 +162,21 @@ path.script = "https://github.com/RebeccaSalles/ETL-Dataiku-DSS/SIM/load.dbc.sim
 #Carrega função "load.dbc.sim"
 if(!exists("load.dbc.sim", mode="function")) source(path.script)
 
+#============[INTERAÇÂO DATAIKU]============  -> Alternativa: leitura de data.frame a partir de arquivo .csv
 #Acessa lista de arquivos baixados para posterior conversão e leitura 
 datasus_files_list <- dkuReadDataset("datasus")
+#===========================================
+
+#Concatena caminhos e nomes dos arquivos
 datasus_files_list <- paste(datasus_files_list$file_path,datasus_files_list$file_name,sep="")
 
 # Computa retorno da receita: dados do SIM advindos de todos os arquivos .dbc baixados
 do_from_DBC <- load.dbc.sim(datasus_files_list)
 
+#============[INTERAÇÂO DATAIKU]============ -> Alternativa: salvar data.frame em arquivo .csv
 # Retornando resultados para dataset Dataiku
 dkuWriteDataset(do_from_DBC, "DORES",schema = TRUE)
+#===========================================
 ```
 #####  Retorno (exemplo):
 
