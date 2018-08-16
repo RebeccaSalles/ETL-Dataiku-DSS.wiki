@@ -4,10 +4,9 @@
 A documentação a seguir apresenta o processo [ETL (extract, transform, load)](https://pt.wikipedia.org/wiki/Extract,_transform,_load) aplicado aos dados do SIM para indexação na [Plataforma de Ciência de Dados aplicada à Saúde](https://bigdata.icict.fiocruz.br/). O processo ETL aplicado consiste basicamente em:
 
 __Extract__:
-  - Acessar o servidor [FTP do Datasus](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/DORES/) e baixar os arquivos com extensão .rbc contendo os dados do SIM para cada estado e para cada ano disponível/desejado;
-  - Converter os arquivos baixados para a extensão .rbf;
-  - Converter os arquivos da extensão .rbf para .csv;
-  - Juntar os arquivos em um único conjunto de dados para posterior tratamento.
+  - Acessar o servidor [FTP do Datasus](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/DORES/) e baixar os arquivos com extensão .dbc contendo os dados do SIM para cada estado e para cada ano disponível/desejado;
+  - Converter os arquivos baixados para a extensão .dbf;
+  - Ler e unir os arquivos em um único conjunto de dados para posterior tratamento.
 
 __Transform__:
   - Tratar o conjunto de dados adquirido de maneira a:
@@ -33,7 +32,7 @@ Detalhes de código/dados da implementação do fluxo ETL são apresentados a se
 ---
 ### Fase __Extract__:
 
-#### 1: Acessando o servidor [FTP do Datasus](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/DORES/) e baixando os arquivos com extensão .rbc contendo os dados do SIM para cada estado e para cada ano disponível/desejado;
+#### 1: Acessando o servidor [FTP do Datasus](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/DORES/) e baixando os arquivos com extensão .dbc contendo os dados do SIM para cada estado e para cada ano disponível/desejado;
 
 <a href="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/fluxoETL_ftp_conn.png">
 <p align="center">
@@ -108,11 +107,63 @@ datasus_files_list <- download.dbc.sim(ftp_path = ftp_path,
                                        anos = anos)
 
 # Retornando resultados para dataset Dataiku
-dkuWriteDataset(datasus_files_list,"datasus_files_list",schema = TRUE)
+dkuWriteDataset(datasus_files_list,"datasus",schema = TRUE)
 ```
 #####  Retorno (exemplo):
 
 <a href="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/preview_datasus.png">
 <p align="center">
   <img width="400" src="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/preview_datasus.png">
+</p></a>
+
+#### 2: Convertendo os arquivos baixados para a extensão .dbf e então lendo e unindo os arquivos em um único conjunto de dados no Dataiku DSS para posterior tratamento.
+
+<a href="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/fluxoETL_file_conversion.png">
+<p align="center">
+  <img width="600" src="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/fluxoETL_file_conversion.png">
+</p></a>
+
+#####  Código R:
+
+######   Função para converter, ler e unir os arquivos de dados do SIM:
+```r
+load.dbc.sim <- function(files){
+  require(read.dbc)
+  
+  do_from_DBC = data.frame()
+  
+  for(f in files){
+    bind_rows( do_from_DBC, read.dbc(f) ) -> do_from_DBC
+  }
+  
+  return(do_from_DBC)
+}
+```
+######   Código para converter, ler e unir arquivos de dados do SIM e escrever conjunto de dados resultantes no Dataiku DSS:
+```r
+library(dataiku)
+library(dplyr)
+#install.packages("read.dbc")
+
+#Caminho para função "load.dbc.sim"
+path.script = "https://github.com/RebeccaSalles/ETL-Dataiku-DSS/SIM/load.dbc.sim.r"
+
+#Carrega função "load.dbc.sim"
+if(!exists("load.dbc.sim", mode="function")) source(path.script)
+
+#Acessa lista de arquivos baixados para posterior conversão e leitura 
+datasus_files_list <- dkuReadDataset("datasus")
+datasus_files_list <- paste(datasus_files_list$file_path,datasus_files_list$file_name,sep="")
+
+# Computa retorno da receita: dados do SIM advindos de todos os arquivos .dbc baixados
+do_from_DBC <- load.dbc.sim(datasus_files_list)
+
+# Retornando resultados para dataset Dataiku
+dkuWriteDataset(do_from_DBC, "DORES",schema = TRUE)
+```
+#####  Retorno (exemplo):
+
+<a href="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/preview_DORES.png">
+<p align="center">
+  <img width="1000" src="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/preview_DORES.png">
 </p></a>
