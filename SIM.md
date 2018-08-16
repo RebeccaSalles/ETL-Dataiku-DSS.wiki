@@ -32,6 +32,11 @@ Detalhes de código/dados da implementação do fluxo ETL são apresentados a se
 ---
 ### Fase __Extract__:
 
+<a href="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/fluxoETL_default_extract.png">
+<p align="center">
+  <img width="1000" src="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/fluxoETL_default_extract.png">
+</p></a>
+
 #### 1: Acessando o servidor [FTP do Datasus](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/DORES/) e baixando os arquivos com extensão .dbc contendo os dados do SIM para cada estado e para cada ano disponível/desejado;
 
 <a href="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/fluxoETL_ftp_conn.png">
@@ -184,3 +189,5 @@ dkuWriteDataset(do_from_DBC, "DORES",schema = TRUE)
 <p align="center">
   <img width="1000" src="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/preview_DORES.png">
 </p></a>
+
+---
