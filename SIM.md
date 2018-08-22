@@ -190,6 +190,17 @@ dkuWriteDataset(do_from_DBC, "DORES",schema = TRUE)
 
 A transformação/preparação dos dados foi feita utilizando-se funcionalidades (processors) disponíveis no ambiente da ferramenta [Dataiku Data Science Studio (DSS)](https://www.dataiku.com/dss/features/connectivity/).
 
+#### 1: Eliminando valores inválidos:
+
+#### 2: Decodificando e enriquecendo os dados:
+
+#### 3: Enriquecendo os dados relacionados a município:
+
+#### 4: Enriquecendo os dados relacionados a UF:
+
+#### 5: Enriquecendo os dados relacionados a CID 10.:
+
+
 #####  Retorno (exemplo):
 
 <a href="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/preview_DORES_preparados.png">
