@@ -187,3 +187,49 @@ dkuWriteDataset(do_from_DBC, "DORES",schema = TRUE)
 <p align="center">
   <img width="300" src="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/fluxoETL_default_transform.png">
 </p></a>
+
+A transformação/preparação dos dados foi feita utilizando-se funcionalidades (processors) disponíveis no ambiente da ferramenta [Dataiku Data Science Studio (DSS)](https://www.dataiku.com/dss/features/connectivity/).
+
+#####  Retorno (exemplo):
+
+<a href="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/preview_DORES_preparados.png">
+<p align="center">
+  <img width="1000" src="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/preview_DORES_preparados.png">
+</p></a>
+
+---
+### Fase __Load__:
+
+<a href="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/fluxoETL_default_load.png">
+<p align="center">
+  <img width="400" src="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/fluxoETL_default_load.png">
+</p></a>
+
+#### 1: Indexando dados tratados do SIM em banco de dados NoSQL [Elasticsearch](https://www.elastic.co/);
+
+Uma vez finalizada a trasformação/preparação dos dados, estes são indexados em um servidor de banco de dados NoSQL [Elasticsearch](https://www.elastic.co/) localizado em infraestrutura do [PCDaS](https://bigdata.icict.fiocruz.br/) no [LNCC](http://www.lncc.br).
+
+#####  Código Python:
+
+######   O código utilizado para indexação está disponível em formato Jupyter Notebook: [Notebook Python](https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/SIM_Elasticsearch.ipynb)
+
+#####  Retorno - log de indexação (exemplo):
+
+<a href="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/preview_bulk_elasticsearch.png">
+<p align="center">
+  <img width="400" src="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/preview_bulk_elasticsearch.png">
+</p></a>
+
+---
+###  Dicionário de variáveis - SIM:
+
+###### O dicionário de variáveis do conjunto de dados resultante de todo o tratamento realizado está disponível na [PCDaS](https://bigdata.icict.fiocruz.br/): 
+
+[Dicionário de variáveis - SIM](https://bigdata.icict.fiocruz.br/sites/bigdata.icict.fiocruz.br/files//SIM-DicionarioVariaveis.pdf)
+
+---
+### Dashboards Kibana:
+
+Os dados SIM indexados no [Elasticsearch](https://www.elastic.co/) possibilitam o desenvovimento de dashboards [Kibana](https://www.elastic.co/products/kibana) para a visualização simples, rápida e dinâmica de grandes quantidades de dados. Os dashboards desenvolvidos estão disponíveis para visualização no [PCDaS](https://bigdata.icict.fiocruz.br/)):
+
+[Galeria Visual - SIM](https://bigdata.icict.fiocruz.br/galeria-visual-sim)
