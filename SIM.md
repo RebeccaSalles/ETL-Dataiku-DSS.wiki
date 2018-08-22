@@ -11,13 +11,14 @@ __Extract__:
 __Transform__:
   - Tratar o conjunto de dados adquirido de maneira a:
     - Eliminar valores inválidos;
-    - Decodificar e enriquecer os dados de acordo com [dicionário de dados do SIM](https://bigdata.icict.fiocruz.br/sites/bigdata.icict.fiocruz.br/files//SIM-DicionarioVariaveis.pdf).
-    - Enriquecer os dados relacionados a município.
-    - Enriquecer os dados relacionados a UF.
-    - Enriquecer os dados relacionados a CID 10.
+    - Decodificar e enriquecer os dados de acordo com [dicionário de dados do SIM](https://bigdata.icict.fiocruz.br/sites/bigdata.icict.fiocruz.br/files//SIM-DicionarioVariaveis.pdf);
+    - Enriquecer os dados relacionados a município;
+    - Enriquecer os dados relacionados a UF;
+    - Enriquecer os dados relacionados a CID 10;
+    - Enriquecer os dados relacionados a idade.
 
 __Load__:
-  - Indexar dados tratados do SIM em banco de dados NoSQL [Elasticsearch](https://www.elastic.co/) localizado em infraestrutura do [PCDaS](https://bigdata.icict.fiocruz.br/) no [LNCC](http://www.lncc.br).
+  - Indexar dados tratados do SIM em banco de dados NoSQL [Elasticsearch](https://www.elastic.co/) localizado em infraestrutura do [PCDaS](https://bigdata.icict.fiocruz.br/) no [LNCC](http://www.lncc.br);
   - Coletar log de indexação.
 
 A implementação de todo o fluxo ETL descrito foi feita no ambiente da ferramenta [Dataiku Data Science Studio (DSS)](https://www.dataiku.com/dss/features/connectivity/). Uma visão geral do fluxo ETL é apresentada no diagrama a seguir:
@@ -198,7 +199,9 @@ A transformação/preparação dos dados foi feita utilizando-se funcionalidades
 
 #### 4: Enriquecendo os dados relacionados a UF:
 
-#### 5: Enriquecendo os dados relacionados a CID 10.:
+#### 5: Enriquecendo os dados relacionados a CID 10:
+
+#### 6: Enriquecendo os dados relacionados a idade:
 
 
 #####  Retorno (exemplo):
