@@ -203,8 +203,7 @@ A transformação/preparação dos dados foi feita utilizando-se funcionalidades
 
 #### 6: Enriquecendo os dados relacionados a idade:
 
-
-#####  Retorno (exemplo):
+#### Retorno (exemplo):
 
 <a href="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/preview_DORES_preparados.png">
 <p align="center">
