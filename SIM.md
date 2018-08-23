@@ -196,10 +196,16 @@ A transformação/preparação dos dados foi feita utilizando-se funcionalidades
 #### 2: Decodificando e enriquecendo os dados:
 
 #### 3: Enriquecendo os dados relacionados a município:
+[Dados - Município](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/TABELAS/CADMUN.xls)
 
 #### 4: Enriquecendo os dados relacionados a UF:
+[Dados - UF](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/TABELAS/TABUF.DBF)
 
 #### 5: Enriquecendo os dados relacionados a CID 10:
+[Dados - CID10 - Capítulos](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/TABELAS/CADMUN.xls)
+[Dados - CID10 - Grupos](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/TABELAS/CADMUN.xls)
+[Dados - CID10 - Categorias](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/TABELAS/CADMUN.xls)
+[Dados - CID10 - Subcategorias](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/TABELAS/CADMUN.xls)
 
 #### 6: Enriquecendo os dados relacionados a idade:
 
