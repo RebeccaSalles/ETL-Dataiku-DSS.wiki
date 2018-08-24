@@ -15,7 +15,7 @@ __Transform__:
     - Enriquecer os dados relacionados a município;
     - Enriquecer os dados relacionados a UF;
     - Enriquecer os dados relacionados a CID 10;
-    - Enriquecer os dados relacionados a idade.
+    - Enriquecer os dados relacionados a data e idade.
 
 __Load__:
   - Indexar dados tratados do SIM em banco de dados NoSQL [Elasticsearch](https://www.elastic.co/) localizado em infraestrutura do [PCDaS](https://bigdata.icict.fiocruz.br/) no [LNCC](http://www.lncc.br);
@@ -189,27 +189,275 @@ dkuWriteDataset(do_from_DBC, "DORES",schema = TRUE)
   <img width="300" src="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/fluxoETL_default_transform.png">
 </p></a>
 
-A transformação/preparação dos dados foi feita utilizando-se funcionalidades (processors) disponíveis no ambiente da ferramenta [Dataiku Data Science Studio (DSS)](https://www.dataiku.com/dss/features/connectivity/).
+A transformação/preparação dos dados foi feita utilizando-se funcionalidades (processors) disponíveis no ambiente da ferramenta [Dataiku Data Science Studio (DSS)](https://www.dataiku.com/dss/features/connectivity/). A receita ("recipe") utilizada está disponível para download/visualização através dos arquivos json:
+
+[prepare_DORES.json](https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/prepare_DORES.json) e [prepare_DORES.shaker](https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/prepare_DORES.shaker)
+
+Alguns detalhes do tratamento dos dados são dados a seguir:
+
 
 #### 1: Eliminando valores inválidos:
 
+Coluna | Valores aceitos | Valores inválidos são substituídos por
+------------ | ------------- | -------------
+TIPOBITO | [1,2] | [9]
+SEXO | [0,1,2] | [0]
+RACACOR | [1,2,3,4,5] | [9]
+ESTCIV | [1,2,3,4,9] | [9]
+ESC | [1,2,3,4,5,9] | [9]
+LOCOCOR | [1,2,3,4,9] | [9]
+
+##### Exemplo de código python para tratamento dos valores inválidos:
+```python
+#df é o DataFrame pandas contendo os dados do SIM
+def trata_valores_invalidos(df):
+    df.loc[~df.TIPOBITO.isin([1,2]),'TIPOBITO']=9
+    df.loc[~df.SEXO.isin([0,1,2]),'SEXO']=0
+    df.loc[~df.RACACOR.isin([1,2,3,4,5]),'RACACOR']=9
+    df.loc[~df.ESTCIV.isin([1,2,3,4,9]),'ESTCIV']=9
+    df.loc[~df.ESC.isin([1,2,3,4,5,9]),'ESC']=9
+    df.loc[~df.LOCOCOR.isin([1,2,3,4,9]),'LOCOCOR']=9    
+    return df
+```
+
+
 #### 2: Decodificando e enriquecendo os dados:
 
+Coluna | Códigos | Coluna resultante
+------------ | ------------- | -------------
+TIPOBITO | {1:'óbito fetal', 2:'óbito não fetal'} | def_tipo_obito
+SEXO | {0:"Ignorado",1:"Masculino", 2:"Feminino"} | def_sexo
+RACACOR | {1:"Branca",2:"Preta",3:"Amarela",4:"Parda",5:"Indígena", 9:"Ignorado"} | def_raca_cor
+ESTCIV | {1:"Solteiro", 2:"Casado", 3:"Viúvo",4:"Separado Judic./Divorciado",9:"Ignorado"} | def_est_civil
+ESC | {1:"Nenhuma",2:"1 a 3 anos",3:"4 a 7 anos",4:"8 a 11 anos",5:"12 e mais",9:"Ignorado"} | def_escol
+LOCOCOR | {9:"Ignorado",1:"Hospital",2:"Outro Estab. Saúde", 3:"Domicílio", 4:"Via Pública", 5:"Outros"} | def_loc_ocor
+ESCMAE | {1:"Nenhuma",2:"1 a 3 anos",3:"4 a 7 anos",4:"8 a 11 anos",5:"12 e mais",9:"Ignorado"} | d_escol_mae
+GRAVIDEZ | {9:'Ignorado', 1:'Única',2:'Dupla',3:'Tripla ou mais'} | def_gravidez
+GESTACAO | {1:'Menos de 22 semanas', 2:'22 a 27 semanas', 3:'28 a 31 semanas', 4:'32 a 36 semanas', 5:'37 a 41 semanas', 6:'42 semanas e mais', 9:'Ignorado'} | def_gestacao
+PARTO | {9:"Ignorado",1:"Vaginal",2:"Cesáreo"} | def_parto
+OBITOPARTO | {9:'Ignorado', 1:'Antes',2:'Durante',3:'Depois'} | def_obito_parto
+OBITOGRAV | {9:'Ignorado', 1:'Sim',2:'Não'} | def_obito_grav
+OBITOPUERP | {9:'Ignorado', 1:'Sim, até 42 dias',2:'sim, de 43 dias a 01 ano',3:'Não'} | def_obito_puerp
+ASSISTMED | {9:'Ignorado', 1:'Com assitência',2:'Sem assistência'} | def_assist_med
+EXAME | {9:'Ignorado', 1:'Sim',2:'Não'} | def_exame
+CIRURGIA | {9:'Ignorado', 1:'Sim',2:'Não'} | def_cirurgia
+NECROPSIA | {9:'Ignorado', 1:'Sim',2:'Não'} | def_necropsia
+CIRCOBITO | {9:'Ignorado', 1:'Acidente',2:'Suicídio', 3:'Homicídio',4:'Outros'} | def_circ_obito
+ACIDTRAB | {9:'Ignorado', 1:'Sim',2:'Não'} | def_acid_trab
+FONTE | {9:'Ignorado', 1:'Boletim de ocorrência',2:'Hospital',3:'Família',4:'Outra'} | def_fonte
+
+##### Exemplo de código python para decodificação e enriquecimento dos dados:
+```python
+d_tipo_obito = {1:'óbito fetal', 2:'óbito não fetal'}
+d_sexo = {0:"Ignorado",1:"Masculino", 2:"Feminino"}
+d_raca_cor = {1:"Branca",2:"Preta",3:"Amarela",4:"Parda",5:"Indígena", 9:"Ignorado"}
+d_est_civil = {1:"Solteiro", 2:"Casado", 3:"Viúvo",4:"Separado Judic./Divorciado",9:"Ignorado"}
+d_escol = {1:"Nenhuma",2:"1 a 3 anos",3:"4 a 7 anos",4:"8 a 11 anos",5:"12 e mais",9:"Ignorado"}
+d_loc_ocor = {9:"Ignorado",1:"Hospital",2:"Outro Estab. Saúde", 3:"Domicílio", 4:"Via Pública", 5:"Outros"}
+
+d_escol_mae = {1:"Nenhuma",2:"1 a 3 anos",3:"4 a 7 anos",4:"8 a 11 anos",5:"12 e mais",9:"Ignorado"}
+d_gravidez = {9:'Ignorado', 1:'Única',2:'Dupla',3:'Tripla ou mais'}
+d_gestacao = {1:'Menos de 22 semanas',2:'22 a 27 semanas',3:'28 a 31 semanas',
+              4:'32 a 36 semanas',5:'37 a 41 semanas',6:'42 semanas e mais',9:'Ignorado'}
+d_parto = {9:"Ignorado",1:"Vaginal",2:"Cesáreo"}
+d_obito_parto = {9:'Ignorado', 1:'Antes',2:'Durante',3:'Depois'}
+d_obito_grav = {9:'Ignorado', 1:'Sim',2:'Não'}
+d_obito_puerp = {9:'Ignorado', 1:'Sim, até 42 dias',2:'sim, de 43 dias a 01 ano',3:'Não'}
+
+d_assist_med = {9:'Ignorado', 1:'Com assitência',2:'Sem assistência'}
+d_exame = {9:'Ignorado', 1:'Sim',2:'Não'}
+d_cirurgia = {9:'Ignorado', 1:'Sim',2:'Não'}
+d_necropsia = {9:'Ignorado', 1:'Sim',2:'Não'}
+
+d_circ_obito = {9:'Ignorado', 1:'Acidente',2:'Suicídio', 3:'Homicídio',4:'Outros'}
+d_acid_trab = {9:'Ignorado', 1:'Sim',2:'Não'}
+d_fonte = {9:'Ignorado', 1:'Boletim de ocorrência',2:'Hospital',3:'Família',4:'Outra'}
+```
+```python
+df_tipo_obito = pd.DataFrame(list(d_tipo_obito.items()), columns=['cod','def_tipo_obito'])
+df_sexo = pd.DataFrame(list(d_sexo.items()), columns=['cod','def_sexo'])
+df_raca_cor = pd.DataFrame(list(d_raca_cor.items()), columns=['cod','def_raca_cor'])
+df_est_civil = pd.DataFrame(list(d_est_civil.items()), columns=['cod','def_est_civil'])
+df_escol = pd.DataFrame(list(d_escol.items()), columns=['cod','def_escol'])
+df_loc_ocor = pd.DataFrame(list(d_loc_ocor.items()), columns=['cod','def_loc_ocor'])
+
+df_escol_mae = pd.DataFrame(list(d_escol_mae.items()), columns=['cod','def_escol_mae'])
+df_gravidez = pd.DataFrame(list(d_gravidez.items()), columns=['cod','def_gravidez'])
+df_gestacao = pd.DataFrame(list(d_gestacao.items()), columns=['cod','def_gestacao'])
+df_parto = pd.DataFrame(list(d_parto.items()), columns=['cod','def_parto'])
+df_obito_parto = pd.DataFrame(list(d_obito_parto.items()), columns=['cod','def_obito_parto'])
+df_obito_grav = pd.DataFrame(list(d_obito_grav.items()), columns=['cod','def_obito_grav'])
+df_obito_puerp = pd.DataFrame(list(d_obito_puerp.items()), columns=['cod','def_obito_puerp'])
+
+df_assist_med = pd.DataFrame(list(d_assist_med.items()), columns=['cod','def_assist_med'])
+df_exame = pd.DataFrame(list(d_exame.items()), columns=['cod','def_exame'])
+df_cirurgia = pd.DataFrame(list(d_cirurgia.items()), columns=['cod','def_cirurgia'])
+df_necropsia = pd.DataFrame(list(d_necropsia.items()), columns=['cod','def_necropsia'])
+
+df_circ_obito = pd.DataFrame(list(d_circ_obito.items()), columns=['cod','def_circ_obito'])
+df_acid_trab = pd.DataFrame(list(d_acid_trab.items()), columns=['cod','def_acid_trab'])
+df_fonte = pd.DataFrame(list(d_fonte.items()), columns=['cod','def_fonte'])
+```
+```python
+#df é o DataFrame pandas contendo os dados do SIM
+def enrich_sim_df(df):
+    #Faz o Merge com os dados
+    df = pd.merge(df, df_tipo_obito, left_on='TIPOBITO', right_on='cod', how='left')
+    df = pd.merge(df, df_sexo, left_on='SEXO', right_on='cod', how='left')
+    df = pd.merge(df, df_raca_cor, left_on='RACACOR', right_on='cod', how='left')
+    df = pd.merge(df, df_est_civil, left_on='ESTCIV', right_on='cod', how='left')
+    df = pd.merge(df, df_escol, left_on='ESC', right_on='cod', how='left')
+    df = pd.merge(df, df_loc_ocor, left_on='LOCOCOR', right_on='cod', how='left')
+
+    df = pd.merge(df, df_escol_mae, left_on='ESCMAE', right_on='cod', how='left')
+    df = pd.merge(df, df_gravidez, left_on='GRAVIDEZ', right_on='cod', how='left')
+    df = pd.merge(df, df_gestacao, left_on='GESTACAO', right_on='cod', how='left')
+    df = pd.merge(df, df_parto, left_on='PARTO', right_on='cod', how='left')
+    df = pd.merge(df, df_obito_parto, left_on='OBITOPARTO', right_on='cod', how='left')
+    df = pd.merge(df, df_obito_grav, left_on='OBITOGRAV', right_on='cod', how='left')
+    df = pd.merge(df, df_obito_puerp, left_on='OBITOPUERP', right_on='cod', how='left')
+
+    df = pd.merge(df, df_assist_med, left_on='ASSISTMED', right_on='cod', how='left')
+    df = pd.merge(df, df_exame, left_on='EXAME', right_on='cod', how='left')
+    df = pd.merge(df, df_cirurgia, left_on='CIRURGIA', right_on='cod', how='left')
+    df = pd.merge(df, df_necropsia, left_on='NECROPSIA', right_on='cod', how='left')
+
+    df = pd.merge(df, df_circ_obito, left_on='CIRCOBITO', right_on='cod', how='left')
+    df = pd.merge(df, df_acid_trab, left_on='ACIDTRAB', right_on='cod', how='left')
+    df = pd.merge(df, df_fonte, left_on='FONTE', right_on='cod', how='left')
+```
+
+
 #### 3: Enriquecendo os dados relacionados a município:
+
+O enriquecimento dos dados do SIM relacionados a município foram baseados nos dados disponíveis no seguinte link:
+
 [Dados - Município](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/TABELAS/CADMUN.xls)
 
+Coluna base | Operação | Colunas resultantes
+------------ | ------------- | -------------
+CODMUNRES | Truncar para um máximo de 6 caracteres | cod_mun_res
+cod_mun_res | Junção ("left join") com base na coluna MUNCOD em 'municipios' | ["res_MUNCOD","res_MUNNOME","res_MUNNOMEX","res_AMAZONIA","res_FRONTEIRA","res_CAPITAL","res_UFCOD","res_MSAUDCOD","res_RSAUDCOD","res_CSAUDCOD","res_LATITUDE","res_LONGITUDE","res_ALTITUDE","res_AREA","res_codigo_adotado"]
+CODMUNOCOR | Truncar para um máximo de 6 caracteres | cod_mun_ocor
+cod_mun_ocor | [1,2,3,4,9] | [9]
+ESC | [1,2,3,4,5,9] | [9]
+LOCOCOR | [1,2,3,4,9] | [9]
+
 #### 4: Enriquecendo os dados relacionados a UF:
+
+O enriquecimento dos dados do SIM relacionados a UF foram baseados nos dados disponíveis no seguinte link:
+
 [Dados - UF](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/TABELAS/TABUF.DBF)
 
 #### 5: Enriquecendo os dados relacionados a CID 10:
-[Dados - CID10 - Capítulos](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/TABELAS/CADMUN.xls)
-[Dados - CID10 - Grupos](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/TABELAS/CADMUN.xls)
-[Dados - CID10 - Categorias](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/TABELAS/CADMUN.xls)
-[Dados - CID10 - Subcategorias](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/TABELAS/CADMUN.xls)
 
-#### 6: Enriquecendo os dados relacionados a idade:
+O enriquecimento dos dados do SIM relacionados a CID10 foram baseados nos dados disponíveis nos seguintes links:
 
-#### Retorno (exemplo):
+[CID10 - Capítulos](https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/cid10_tabela_capitulos.csv), 
+[CID10 - Grupos](https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/cid10_tabela_grupos.csv), 
+[CID10 - Categorias](https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/CID-10-CATEGORIAS.CSV.utf8), 
+[CID10 - Subcategorias](https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/CID-10-SUBCATEGORIAS.CSV.utf8)
+
+#### 6: Enriquecendo os dados relacionados a data e idade:
+
+Coluna base | Operação | Coluna resultante
+------------ | ------------- | -------------
+DTNASC | Converter para tipo data | data_nasc
+data_nasc | Extrair ano | ano_nasc
+data_nasc | Extrair dia da semana | dia_semana_nasc
+DTOBITO | Converter para tipo data | data_obito
+data_obito | Extrair ano | ano_obito
+data_obito | Extrair dia da semana | dia_semana_obito
+IDADE | Executa a fórmula (```if(IDADE_1>=0 && IDADE_1<4,0,if(IDADE_1>=4 && IDADE_1<=5,(IDADE_1-4)*100+IDADE_2,null)```) onde ```IDADE_1``` equivale ao primeiro dígito da coluna IDADE e ```IDADE_2``` equivale ao restante dos dígitos da coluna | idade_obito
+data_nasc e data_obito | Computa diferença entre datas (em ano) | idade_obito_calculado
+
+##### Exemplo de código python para enriquecimento dos dados relacionados a data e idade:
+
+```python
+#df é o DataFrame pandas contendo os dados do SIM
+def converte_datas(df):
+    #converte_data(dt)
+    df['ano_nasc']=df['DTNASC'].map(get_ano)
+    df['data_nasc']=df['DTNASC'].map(converte_data)
+    df['dia_semana_nasc']=df['data_nasc'].map(get_dia_semana)
+
+    df['ano_obito']=df['DTOBITO'].map(get_ano)
+    df['data_obito']=df['DTOBITO'].map(converte_data)
+    df['dia_semana_obito']=df['data_obito'].map(get_dia_semana)
+    
+    df['idade_obito']=df['IDADE'].map(idade_obito)
+    df['idade_obito_calculado']=df.apply(idade_obito_calculado, axis=1)
+    
+    return df
+```
+```python
+from datetime import date
+
+def get_ano(dt):
+    try:
+        dt = str(dt)
+        ano = int(dt[-4:])
+        return ano
+    except:
+        #print(dt, type(dt))
+        return None
+
+
+def converte_data(dt):    
+    try:
+        dt = str(dt)
+        ano = int(dt[-4:])
+        mes = int(dt[-6:-4])
+        dia = int(dt[:-6])
+        data = date(ano,mes,dia)
+        return data
+    except:
+        return None
+    
+
+def get_dia_semana(dt):
+    if not dt:
+        return None
+    dias_semana={0:"seg",1:"ter",2:"qua",3:"qui",4:"sex",5:"sáb",6:"dom"}
+    return dias_semana[dt.weekday()]
+
+
+def idade_obito(idade):    
+    
+    try:
+        int(idade)
+    except:
+        return None
+    
+    if len(idade)<3: #campo com dados inválidos
+        return None
+    
+    unidade_idade = int(idade[0])
+
+    if unidade_idade>=0 and unidade_idade<4: #Menos de um ano
+        return 0
+    
+    if unidade_idade>5: #Valor inválido
+        return None
+    
+    return int((unidade_idade-4)*100+int(idade[1]+idade[2]))
+
+def idade_obito_calculado(linha):    
+    from dateutil.relativedelta import relativedelta
+    import math
+    
+    nascimento = linha['data_nasc']
+    obito = linha['data_obito']
+
+    try:
+        if nascimento==None or obito==None:
+            return None
+        return relativedelta(obito, nascimento).years
+    except:
+        return None
+```
+
+#### Retorno da fase de tratamento (exemplo):
 
 <a href="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/preview_DORES_preparados.png">
 <p align="center">
