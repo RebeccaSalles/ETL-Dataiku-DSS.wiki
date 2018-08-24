@@ -371,6 +371,7 @@ CAUSABAS_tmp_1 | Junção ("left join") com base na coluna 'CAT' em 'cid10_categ
 CAUSABAS_tmp_1 | Junção ("left join") com base na coluna 'CAT' em 'cid10_categorias' e extração da coluna 'DESCRABREV' | ["causabas_categoria"]
 CAUSABAS | Truncar para um máximo de 4 caracteres | CAUSABAS_tmp_2
 CAUSABAS_tmp_2 | Junção ("left join") com base na coluna 'SUBCAT' em 'cid10_subcategorias' e extração da coluna 'DESCRABREV' | ["causabas_subcategoria"]
+CAUSABAS_tmp_1 e CAUSABAS_tmp_2 | Remoção de colunas | []
 
 #### 6: Enriquecendo os dados relacionados a data e idade:
 
