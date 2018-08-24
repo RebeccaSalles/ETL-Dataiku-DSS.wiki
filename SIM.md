@@ -337,17 +337,20 @@ O enriquecimento dos dados do SIM relacionados a município foram baseados nos d
 Coluna base | Operação | Colunas resultantes
 ------------ | ------------- | -------------
 CODMUNRES | Truncar para um máximo de 6 caracteres | cod_mun_res
-cod_mun_res | Junção ("left join") com base na coluna MUNCOD em 'municipios' | ["res_MUNCOD","res_MUNNOME","res_MUNNOMEX","res_AMAZONIA","res_FRONTEIRA","res_CAPITAL","res_UFCOD","res_MSAUDCOD","res_RSAUDCOD","res_CSAUDCOD","res_LATITUDE","res_LONGITUDE","res_ALTITUDE","res_AREA","res_codigo_adotado"]
+cod_mun_res | Junção ("left join") com base na coluna 'MUNCOD' em 'municipios' | ["res_MUNCOD", "res_MUNNOME", "res_MUNNOMEX", "res_AMAZONIA", "res_FRONTEIRA", "res_CAPITAL", "res_UFCOD", "res_MSAUDCOD", "res_RSAUDCOD", "res_CSAUDCOD", "res_LATITUDE", "res_LONGITUDE", "res_ALTITUDE", "res_AREA", "res_codigo_adotado"]
 CODMUNOCOR | Truncar para um máximo de 6 caracteres | cod_mun_ocor
-cod_mun_ocor | [1,2,3,4,9] | [9]
-ESC | [1,2,3,4,5,9] | [9]
-LOCOCOR | [1,2,3,4,9] | [9]
+cod_mun_ocor | Junção ("left join") com base na coluna 'MUNCOD' em 'municipios' | ["ocor_MUNCOD", "ocor_MUNNOME", "ocor_MUNNOMEX", "ocor_AMAZONIA", "ocor_FRONTEIRA", "ocor_CAPITAL", "ocor_UFCOD", "ocor_MSAUDCOD", "ocor_RSAUDCOD", "ocor_CSAUDCOD", "ocor_LATITUDE", "ocor_LONGITUDE", "ocor_ALTITUDE", "ocor_AREA", "ocor_codigo_adotado"]
 
 #### 4: Enriquecendo os dados relacionados a UF:
 
 O enriquecimento dos dados do SIM relacionados a UF foram baseados nos dados disponíveis no seguinte link:
 
 [Dados - UF](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/TABELAS/TABUF.DBF)
+
+Coluna base | Operação | Colunas resultantes
+------------ | ------------- | -------------
+res_UFCOD | Junção ("left join") com base na coluna 'CODIGO' em 'ufs' | ["res_SIGLA_UF", "res_CODIGO_UF", "res_NOME_UF"]
+ocor_UFCOD | Junção ("left join") com base na coluna 'CODIGO' em 'ufs' | ["ocor_SIGLA_UF", "ocor_CODIGO_UF", "ocor_NOME_UF"]
 
 #### 5: Enriquecendo os dados relacionados a CID 10:
 
@@ -357,6 +360,17 @@ O enriquecimento dos dados do SIM relacionados a CID10 foram baseados nos dados 
 [CID10 - Grupos](https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/cid10_tabela_grupos.csv), 
 [CID10 - Categorias](https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/CID-10-CATEGORIAS.CSV.utf8), 
 [CID10 - Subcategorias](https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/CID-10-SUBCATEGORIAS.CSV.utf8)
+
+Coluna base | Operação | Colunas resultantes
+------------ | ------------- | -------------
+CAUSABAS | Truncar para um máximo de 3 caracteres | CAUSABAS_tmp_1
+CAUSABAS | Truncar para um máximo de 4 caracteres | CAUSABAS_tmp_2
+CAUSABAS_tmp_1 | Junção ("left join") com base na coluna 'codigo' em 'cid10_capitulos' e extração da coluna 'descricao_breve' | ["causabas_capitulo"]
+CAUSABAS_tmp_1 | Junção ("left join") com base na coluna 'codigo' em 'cid10_grupos' e extração da coluna 'descricao_breve' | ["causabas_grupo"]
+CAUSABAS_tmp_1 | Junção ("left join") com base na coluna 'CAT' em 'cid10_categorias' e extração da coluna 'DESCRABREV' | ["causabas_categoria"]
+CAUSABAS_tmp_1 | Junção ("left join") com base na coluna 'CAT' em 'cid10_categorias' e extração da coluna 'DESCRABREV' | ["causabas_categoria"]
+CAUSABAS | Truncar para um máximo de 4 caracteres | CAUSABAS_tmp_2
+CAUSABAS_tmp_2 | Junção ("left join") com base na coluna 'SUBCAT' em 'cid10_subcategorias' e extração da coluna 'DESCRABREV' | ["causabas_subcategoria"]
 
 #### 6: Enriquecendo os dados relacionados a data e idade:
 
