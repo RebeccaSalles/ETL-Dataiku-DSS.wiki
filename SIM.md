@@ -193,7 +193,7 @@ A transformação/preparação dos dados foi feita utilizando-se funcionalidades
 
 [prepare_DORES.json](https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/prepare_DORES.json) e [prepare_DORES.shaker](https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/prepare_DORES.shaker)
 
-Alguns detalhes do tratamento dos dados são dados a seguir:
+Alguns detalhes do tratamento dos dados são apresentados a seguir, onde colunas com nomes em maiúsculo representam dados originais advindos do DATASUS e colunas com nomes em minúsculo representam dados resultantes de tratamento:
 
 
 #### 1: Eliminando valores inválidos:
