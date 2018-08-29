@@ -1,10 +1,10 @@
 ## Fluxo ETL: SIM
 
 
-A documentação a seguir apresenta o processo [ETL (extract, transform, load)](https://pt.wikipedia.org/wiki/Extract,_transform,_load) aplicado aos dados do SIM para indexação na [Plataforma de Ciência de Dados aplicada à Saúde (PCDaS)](https://bigdata.icict.fiocruz.br/). O processo ETL aplicado consiste basicamente em:
+A documentação a seguir apresenta o processo [ETL (extract, transform, load)](https://pt.wikipedia.org/wiki/Extract,_transform,_load) aplicado aos dados do Sistema de Informações sobre Mortalidade ([SIM](http://www2.datasus.gov.br/DATASUS/index.php?area=060701)) do DATASUS para indexação na [Plataforma de Ciência de Dados aplicada à Saúde (PCDaS)](https://bigdata.icict.fiocruz.br/). O processo ETL aplicado consiste basicamente em:
 
 __Extract__:
-  - Acessar o servidor [FTP do Datasus](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/DORES/) e baixar os arquivos com extensão .dbc contendo os microdados anônimos do SIM para cada estado e para cada ano disponível/desejado;
+  - Acessar o servidor [FTP do DATASUS](ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/DORES/) e baixar os arquivos com extensão .dbc contendo os microdados anônimos do SIM para cada estado e para cada ano disponível/desejado;
   - Converter os arquivos baixados para a extensão .dbf;
   - Ler e unir os arquivos em um único conjunto de dados para posterior tratamento.
 
@@ -14,11 +14,11 @@ __Transform__:
     - Decodificar e enriquecer os dados de acordo com [dicionário de dados do SIM](https://bigdata.icict.fiocruz.br/sites/bigdata.icict.fiocruz.br/files//SIM-DicionarioVariaveis.pdf);
     - Enriquecer os dados relacionados a município;
     - Enriquecer os dados relacionados a UF;
-    - Enriquecer os dados relacionados a CID 10;
+    - Enriquecer os dados relacionados a Classificação Estatística Internacional de Doenças e Problemas Relacionados com a Saúde ([CID10](https://www.cid10.com.br/));
     - Enriquecer os dados relacionados a data e idade.
 
 __Load__:
-  - Indexar dados tratados do SIM em banco de dados NoSQL [Elasticsearch](https://www.elastic.co/) localizado em infraestrutura do [PCDaS](https://bigdata.icict.fiocruz.br/) no [LNCC](http://www.lncc.br);
+  - Indexar dados tratados do SIM em banco de dados NoSQL [Elasticsearch](https://www.elastic.co/) localizado em infraestrutura do [PCDaS](https://bigdata.icict.fiocruz.br/) no Laboratório Nacional de Computação Científica ([LNCC](http://www.lncc.br));
   - Coletar log de indexação.
 
 A implementação de todo o fluxo ETL descrito foi feita no ambiente da ferramenta [Dataiku Data Science Studio (DSS)](https://www.dataiku.com/dss/features/connectivity/). Uma visão geral do fluxo ETL é apresentada no diagrama a seguir:
@@ -81,7 +81,7 @@ download.dbc.sim <- function(ftp_path = "ftp://ftp.datasus.gov.br/dissemin/publi
 ```
 ######   Código para fazer download de arquivos .dbc do SIM a partir do FTP do Datasus:
 ```r
-#============[INTERAÇÂO DATAIKU]============
+#============[INTERAÇÂO DSS]============
 library(dataiku)
 library(dplyr)
 #===========================================
@@ -112,8 +112,8 @@ datasus_files_list <- download.dbc.sim(ftp_path = ftp_path,
                                        estados = estados,
                                        anos = anos)
 
-#============[INTERAÇÂO DATAIKU]============ -> Alternativa: salvar data.frame em arquivo .csv 
-# Retornando resultados para dataset Dataiku
+#============[INTERAÇÂO DSS]============ -> Alternativa: salvar data.frame em arquivo .csv 
+# Retornando resultados para dataset do DSS
 dkuWriteDataset(datasus_files_list,"datasus",schema = TRUE)
 #===========================================
 ```
@@ -124,7 +124,7 @@ dkuWriteDataset(datasus_files_list,"datasus",schema = TRUE)
   <img width="400" src="https://github.com/RebeccaSalles/ETL-Dataiku-DSS/blob/master/SIM/preview_datasus.png">
 </p></a>
 
-#### 2: Convertendo os arquivos baixados para a extensão .dbf e então lendo e unindo os arquivos em um único conjunto de dados no Dataiku DSS para posterior tratamento.
+#### 2: Convertendo os arquivos baixados para a extensão .dbf e então lendo e unindo os arquivos em um único conjunto de dados no DSS para posterior tratamento.
 
 #####  Código R:
 
@@ -142,9 +142,9 @@ load.dbc.sim <- function(files){
   return(do_from_DBC)
 }
 ```
-######   Código para converter, ler e unir arquivos de dados do SIM e escrever conjunto de dados resultantes no Dataiku DSS:
+######   Código para converter, ler e unir arquivos de dados do SIM e escrever conjunto de dados resultantes no DSS:
 ```r
-#============[INTERAÇÂO DATAIKU]============
+#============[INTERAÇÂO DSS]============
 library(dataiku)
 library(dplyr)
 #===========================================
@@ -158,7 +158,7 @@ path.script = "https://github.com/RebeccaSalles/ETL-Dataiku-DSS/SIM/load.dbc.sim
 #Carrega função "load.dbc.sim"
 if(!exists("load.dbc.sim", mode="function")) source(path.script)
 
-#============[INTERAÇÂO DATAIKU]============  -> Alternativa: leitura de data.frame a partir de arquivo .csv
+#============[INTERAÇÂO DSS]============  -> Alternativa: leitura de data.frame a partir de arquivo .csv
 #Acessa lista de arquivos baixados para posterior conversão e leitura 
 datasus_files_list <- dkuReadDataset("datasus")
 #===========================================
@@ -169,8 +169,8 @@ datasus_files_list <- paste(datasus_files_list$file_path,datasus_files_list$file
 # Computa retorno da receita: dados do SIM advindos de todos os arquivos .dbc baixados
 do_from_DBC <- load.dbc.sim(datasus_files_list)
 
-#============[INTERAÇÂO DATAIKU]============ -> Alternativa: salvar data.frame em arquivo .csv
-# Retornando resultados para dataset Dataiku
+#============[INTERAÇÂO DSS]============ -> Alternativa: salvar data.frame em arquivo .csv
+# Retornando resultados para dataset do DSS
 dkuWriteDataset(do_from_DBC, "DORES",schema = TRUE)
 #===========================================
 ```
